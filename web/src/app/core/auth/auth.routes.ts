@@ -1,0 +1,17 @@
+import { Routes } from '@angular/router';
+
+import { RegisterPage } from './pages/register-page/register-page';
+import { LoginPage } from './pages/login-page/login-page';
+
+export const authRoutes: Routes = [
+  {
+    path: 'register',
+    component: RegisterPage,
+    title: 'Register',
+  },
+  {
+    path: 'login',
+    component: LoginPage,
+    title: 'Login',
+  },
+];
