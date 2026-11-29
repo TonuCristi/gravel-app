@@ -3,7 +3,9 @@ import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-auth-layout',
-  styleUrl: './auth-layout.css',
+  host: {
+    class: 'flex min-h-dvh flex-col items-center justify-center',
+  },
   templateUrl: './auth-layout.html',
   imports: [RouterOutlet],
 })
