@@ -1,0 +1,22 @@
+<form [formRoot]="loginForm" class="flex flex-col gap-3">
+  <app-text-input
+    inputId="email"
+    placeholder="Enter your email"
+    label="Email"
+    [formField]="loginForm.email"
+    [error]="getError('email')"
+  />
+  <app-password-input
+    inputId="password"
+    placeholder="Create a password"
+    label="Password"
+    [formField]="loginForm.password"
+    [error]="getError('password')"
+  />
+
+  <a routerLink="/forgot-password" class="self-end text-xs font-semibold text-red-700"
+    >Forgot password?</a
+  >
+
+  <app-button type="submit" [disabled]="authStore.isSubmitting()">Log in</app-button>
+</form>

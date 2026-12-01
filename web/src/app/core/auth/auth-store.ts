@@ -1,13 +1,13 @@
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 
-import { debounceTime, exhaustMap, pipe, switchMap, tap } from 'rxjs';
+import { exhaustMap, pipe, tap } from 'rxjs';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { tapResponse } from '@ngrx/operators';
 
 import { LoginRequest, RegisterRequest, User } from './auth.models';
 import { AuthApi } from './auth-api';
-import { Router } from '@angular/router';
 
 interface AuthState {
   user: User | null;
@@ -56,6 +56,7 @@ export const AuthStore = signalStore(
             tapResponse({
               next: (res) => {
                 patchState(store, { user: res.user, isSubmitting: false });
+                router.navigate(['/']);
               },
               error: (error) => {
                 patchState(store, { isSubmitting: false });
