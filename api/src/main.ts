@@ -18,8 +18,8 @@ async function bootstrap() {
     defaultVersion: '1',
   });
   app.enableCors({
-    origin: config.getOrThrow<string>('CORS_ORIGIN'),
-    credentials: true,
+    origin: config.getOrThrow<string>('CORS_ORIGIN'), // indicates the origin that is allowed to make requests the server and read its responses
+    credentials: true, // allows the origin to send cookies and receive cookies
   });
   app.enableShutdownHooks();
   app.useSecurityHeaders();

@@ -41,11 +41,3 @@ export class UsersService {
     });
   }
 }
-
-// User methods
-// create
-// update
-// delete
-// findById
-// findByEmail
-// find

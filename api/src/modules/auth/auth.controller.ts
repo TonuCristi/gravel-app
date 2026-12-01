@@ -1,8 +1,6 @@
 import {
   Body,
   Controller,
-  Cookies,
-  type CookiesOptions,
   Get,
   HttpCode,
   Post,
@@ -13,7 +11,6 @@ import { AuthService } from './auth.service.js';
 import { type RegisterDto, registerSchema } from './dto/register.dto.js';
 import { type LoginDto, loginSchema } from './dto/login.dto.js';
 import { HttpAdapterHost } from '@nestjs/core';
-import { JwtService } from '@nestjs/jwt';
 import { AuthGuard } from './guards/auth.guard.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { type User } from '../../generated/prisma/client.js';
