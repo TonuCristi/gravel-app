@@ -1,8 +1,8 @@
-import { inject } from '@angular/core';
+import { computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { exhaustMap, pipe, tap } from 'rxjs';
-import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
+import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { tapResponse } from '@ngrx/operators';
 
@@ -18,7 +18,7 @@ interface AuthState {
 
 const initalState: AuthState = {
   user: null,
-  isLoading: false,
+  isLoading: true,
   isSubmitting: false,
   error: null,
 };
@@ -26,6 +26,9 @@ const initalState: AuthState = {
 export const AuthStore = signalStore(
   { providedIn: 'root' },
   withState(initalState),
+  withComputed(({ user }) => ({
+    isAuthenticated: computed(() => !!user()),
+  })),
   withMethods((store, authApi = inject(AuthApi), router = inject(Router)) => ({
     register: rxMethod<RegisterRequest>(
       pipe(
@@ -69,14 +72,11 @@ export const AuthStore = signalStore(
     ),
     me: rxMethod<void>(
       pipe(
-        tap(() => {
-          patchState(store, { isLoading: true });
-        }),
         exhaustMap(() => {
           return authApi.me().pipe(
             tapResponse({
-              next: () => {
-                patchState(store, { isLoading: false });
+              next: (res) => {
+                patchState(store, { user: res.user, isLoading: false });
               },
               error: () => {
                 patchState(store, { isLoading: false });
@@ -95,10 +95,11 @@ export const AuthStore = signalStore(
           return authApi.logout().pipe(
             tapResponse({
               next: () => {
-                patchState(store, { isSubmitting: false });
+                patchState(store, { user: null, isSubmitting: false });
+                router.navigate(['/login']);
               },
               error: () => {
-                patchState(store, { isSubmitting: false });
+                patchState(store, { user: null, isSubmitting: false });
               },
             }),
           );
