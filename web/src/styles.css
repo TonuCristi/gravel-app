@@ -1,1 +1,6 @@
 @import 'tailwindcss';
+
+@theme {
+  --breakpoint-2xs: 22.5rem; /* 360px */
+  --breakpoint-xs: 30rem; /* 480px */
+}
