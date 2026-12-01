@@ -1,13 +1,10 @@
-export interface RegisterRequest {
-  name: string;
-  email: string;
-  password: string;
-}
+import z from 'zod';
 
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
+import { loginSchema, registerSchema } from './auth.schemas';
+
+export type RegisterRequest = z.infer<typeof registerSchema>;
+
+export type LoginRequest = z.infer<typeof loginSchema>;
 
 export interface AuthResponse {
   user: User;
