@@ -1,1 +1,7 @@
-<router-outlet />
+@if (authStore.isLoading()) {
+  <div class="flex h-dvh items-center justify-center">
+    <app-spinner size="lg" />
+  </div>
+} @else {
+  <router-outlet />
+}
