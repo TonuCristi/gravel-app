@@ -1,21 +1,108 @@
-import { signalStore, withMethods, withState } from '@ngrx/signals';
+import { inject } from '@angular/core';
 
-import { User } from './auth.models';
+import { debounceTime, exhaustMap, pipe, switchMap, tap } from 'rxjs';
+import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
+import { rxMethod } from '@ngrx/signals/rxjs-interop';
+import { tapResponse } from '@ngrx/operators';
+
+import { LoginRequest, RegisterRequest, User } from './auth.models';
+import { AuthApi } from './auth-api';
+import { Router } from '@angular/router';
 
 interface AuthState {
   user: User | null;
   isLoading: boolean;
+  isSubmitting: boolean;
   error: string | null;
 }
 
 const initalState: AuthState = {
   user: null,
   isLoading: false,
+  isSubmitting: false,
   error: null,
 };
 
 export const AuthStore = signalStore(
   { providedIn: 'root' },
   withState(initalState),
-  withMethods(() => ({})),
+  withMethods((store, authApi = inject(AuthApi), router = inject(Router)) => ({
+    register: rxMethod<RegisterRequest>(
+      pipe(
+        tap(() => patchState(store, { isSubmitting: true })),
+        exhaustMap((payload) => {
+          return authApi.register(payload).pipe(
+            tapResponse({
+              next: (res) => {
+                patchState(store, { user: res.user, isSubmitting: false });
+                router.navigate(['/']);
+              },
+              error: (error) => {
+                patchState(store, { isSubmitting: false });
+                console.log(error);
+              },
+            }),
+          );
+        }),
+      ),
+    ),
+    login: rxMethod<LoginRequest>(
+      pipe(
+        tap(() => {
+          patchState(store, { isSubmitting: true });
+        }),
+        exhaustMap((payload) => {
+          return authApi.login(payload).pipe(
+            tapResponse({
+              next: (res) => {
+                patchState(store, { user: res.user, isSubmitting: false });
+              },
+              error: (error) => {
+                patchState(store, { isSubmitting: false });
+                console.log(error);
+              },
+            }),
+          );
+        }),
+      ),
+    ),
+    me: rxMethod<void>(
+      pipe(
+        tap(() => {
+          patchState(store, { isLoading: true });
+        }),
+        exhaustMap(() => {
+          return authApi.me().pipe(
+            tapResponse({
+              next: () => {
+                patchState(store, { isLoading: false });
+              },
+              error: () => {
+                patchState(store, { isLoading: false });
+              },
+            }),
+          );
+        }),
+      ),
+    ),
+    logout: rxMethod<void>(
+      pipe(
+        tap(() => {
+          patchState(store, { isSubmitting: true });
+        }),
+        exhaustMap(() => {
+          return authApi.logout().pipe(
+            tapResponse({
+              next: () => {
+                patchState(store, { isSubmitting: false });
+              },
+              error: () => {
+                patchState(store, { isSubmitting: false });
+              },
+            }),
+          );
+        }),
+      ),
+    ),
+  })),
 );

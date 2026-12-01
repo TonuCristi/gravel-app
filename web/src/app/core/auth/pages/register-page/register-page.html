@@ -1,1 +1,11 @@
-<p>register-page works!</p>
+<div class="xs:w-sm 2xs:w-xs w-full rounded-lg border border-zinc-300 bg-zinc-100 p-6">
+  <h2 class="mb-1 text-lg font-semibold sm:text-xl">Create your account</h2>
+  <p class="mb-4 text-xs font-medium text-zinc-600">It takes less than a minute.</p>
+  <app-register-form />
+</div>
+<app-auth-switch
+  message="Already have an account?"
+  link="/login"
+  linkMessage="Log in"
+  class="self-center"
+/>

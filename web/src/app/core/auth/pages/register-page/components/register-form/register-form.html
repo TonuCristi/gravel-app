@@ -1,0 +1,25 @@
+<form [formRoot]="registerForm" class="flex flex-col gap-3">
+  <app-text-input
+    inputId="name"
+    placeholder="Enter your name"
+    label="Name"
+    [formField]="registerForm.name"
+    [error]="getError('name')"
+  />
+  <app-text-input
+    inputId="email"
+    placeholder="Enter your email"
+    label="Email"
+    [formField]="registerForm.email"
+    [error]="getError('email')"
+  />
+  <app-password-input
+    inputId="password"
+    placeholder="Create a password"
+    label="Password"
+    [formField]="registerForm.password"
+    [error]="getError('password')"
+  />
+
+  <app-button type="submit" [disabled]="authStore.isSubmitting()">Create account</app-button>
+</form>
