@@ -40,7 +40,7 @@ export class AuthService {
 
     const accessToken = await this.jwtService.signAsync({ sub: foundUser.id });
 
-    const { password, ...user } = foundUser;
+    const { password, refreshTokenHash, ...user } = foundUser;
 
     return { accessToken, user };
   }

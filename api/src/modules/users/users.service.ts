@@ -14,7 +14,7 @@ export class UsersService {
     try {
       const foundUser = await this.prisma.user.create({
         data: { ...input, password: passwordHash },
-        omit: { password: true },
+        omit: { password: true, refreshTokenHash: true },
       });
 
       return foundUser;
@@ -37,7 +37,7 @@ export class UsersService {
   async findById(id: number) {
     return await this.prisma.user.findUnique({
       where: { id },
-      omit: { password: true },
+      omit: { password: true, refreshTokenHash: true },
     });
   }
 }
