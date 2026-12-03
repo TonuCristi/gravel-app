@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Cookies,
   Get,
   HttpCode,
   HttpStatus,
@@ -15,64 +16,114 @@ import { HttpAdapterHost } from '@nestjs/core';
 import { AuthGuard } from './guards/auth.guard.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { type User } from '../../generated/prisma/client.js';
-import { ACCESS_TOKEN_COOKIE, cookieOptions } from './auth.constants.js';
+import {
+  ACCESS_TOKEN_COOKIE,
+  accessTokenCookieOptions,
+  REFRESH_TOKEN_COOKIE,
+  refreshTokenCookieOptions,
+} from './auth.constants.js';
+import { JwtService } from '@nestjs/jwt';
 
 @Controller({ path: 'auth' })
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly adapterHost: HttpAdapterHost,
+    private readonly jwtService: JwtService,
   ) {}
 
   @Post('register')
-  async register(
+  public async register(
     @Body({ schema: registerSchema }) dto: RegisterDto,
     @Res({ passthrough: true }) res: unknown,
   ) {
-    const { accessToken, user } = await this.authService.register(dto);
+    const { accessToken, refreshToken, user } =
+      await this.authService.register(dto);
 
-    this.setAuthCookie(res, accessToken);
+    this.setAuthCookies(res, accessToken, refreshToken);
 
     return { user };
   }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  async login(
+  public async login(
     @Body({ schema: loginSchema }) dto: LoginDto,
     @Res({ passthrough: true }) res: unknown,
   ) {
-    const { accessToken, user } = await this.authService.login(dto);
+    const { accessToken, refreshToken, user } =
+      await this.authService.login(dto);
 
-    this.setAuthCookie(res, accessToken);
+    this.setAuthCookies(res, accessToken, refreshToken);
 
     return { user };
   }
 
   @Get('me')
   @UseGuards(AuthGuard)
-  me(@CurrentUser() user: User) {
+  public me(@CurrentUser() user: User) {
     return { user };
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
-  logout(@Res({ passthrough: true }) res: unknown) {
-    const { maxAge, ...clearCookieOptions } = cookieOptions;
+  public async logout(
+    @Res({ passthrough: true }) res: unknown,
+    @Cookies() cookies: Record<string, string>,
+  ) {
+    this.clearCookies(res);
 
-    this.adapterHost.httpAdapter.clearCookie(
-      res,
-      ACCESS_TOKEN_COOKIE,
-      clearCookieOptions,
-    );
+    const refreshToken = cookies[REFRESH_TOKEN_COOKIE];
+
+    await this.authService.logout(refreshToken);
   }
 
-  private setAuthCookie(res: unknown, accessToken: string) {
+  @Post('refresh')
+  public refresh(@Cookies() cookies: Record<string, string>) {
+    console.log(cookies.access_token, cookies.refresh_token);
+  }
+
+  private setAuthCookies(
+    res: unknown,
+    accessToken: string,
+    refreshToken: string,
+  ) {
     this.adapterHost.httpAdapter.setCookie(
       res,
       ACCESS_TOKEN_COOKIE,
       accessToken,
-      cookieOptions,
+      accessTokenCookieOptions,
+    );
+
+    this.adapterHost.httpAdapter.setCookie(
+      res,
+      REFRESH_TOKEN_COOKIE,
+      refreshToken,
+      refreshTokenCookieOptions,
+    );
+  }
+
+  private clearCookies(res: unknown) {
+    const {
+      maxAge: accessTokenCookieMaxAge,
+      ...clearAccessTokenCookieOptions
+    } = accessTokenCookieOptions;
+
+    const {
+      maxAge: refreshTokenCookieMaxAge,
+      ...clearRefreshTokenCookieOptions
+    } = refreshTokenCookieOptions;
+
+    this.adapterHost.httpAdapter.clearCookie(
+      res,
+      ACCESS_TOKEN_COOKIE,
+      clearAccessTokenCookieOptions,
+    );
+
+    this.adapterHost.httpAdapter.clearCookie(
+      res,
+      REFRESH_TOKEN_COOKIE,
+      clearRefreshTokenCookieOptions,
     );
   }
 }

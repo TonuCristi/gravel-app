@@ -1,28 +1,31 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcrypt';
+import { createHash, randomUUID } from 'node:crypto';
 import { UsersService } from '../users/users.service.js';
 import { type RegisterDto } from './dto/register.dto.js';
 import { type LoginDto } from './dto/login.dto.js';
+import {
+  ACCESS_TOKEN_EXPIRES_IN,
+  REFRESH_TOKEN_EXPIRES_IN,
+} from './auth.constants.js';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
   ) {}
 
-  async register(dto: RegisterDto) {
+  public async register(dto: RegisterDto) {
     const createdUser = await this.usersService.create(dto);
 
-    const accessToken = await this.jwtService.signAsync({
-      sub: createdUser.id,
-    });
-
-    return { accessToken, user: createdUser };
+    return await this.generateAndSaveTokens(createdUser.id);
   }
 
-  async login(dto: LoginDto) {
+  public async login(dto: LoginDto) {
     const foundUser = await this.usersService.findByEmail(dto.email);
 
     if (!foundUser) {
@@ -38,10 +41,51 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password!');
     }
 
-    const accessToken = await this.jwtService.signAsync({ sub: foundUser.id });
+    return await this.generateAndSaveTokens(foundUser.id);
+  }
 
-    const { password, refreshTokenHash, ...user } = foundUser;
+  public async logout(refreshToken: string) {
+    try {
+      const payload = await this.jwtService.verifyAsync<{ sub: number }>(
+        refreshToken,
+        {
+          secret: this.configService.get<string>('REFRESH_JWT_SECRET'),
+        },
+      );
 
-    return { accessToken, user };
+      await this.usersService.update(payload.sub, { refreshTokenHash: null });
+    } catch (error) {}
+  }
+
+  private async generateAndSaveTokens(userId: number) {
+    const accessToken = await this.jwtService.signAsync(
+      { sub: userId },
+      {
+        expiresIn: ACCESS_TOKEN_EXPIRES_IN,
+      },
+    );
+
+    const jti = randomUUID();
+
+    const refreshToken = await this.jwtService.signAsync(
+      {
+        sub: userId,
+        jti,
+      },
+      {
+        secret: this.configService.get<string>('REFRESH_JWT_SECRET'),
+        expiresIn: REFRESH_TOKEN_EXPIRES_IN,
+      },
+    );
+
+    const newRefreshTokenHash = createHash('sha256')
+      .update(refreshToken)
+      .digest('hex');
+
+    const updatedUser = await this.usersService.update(userId, {
+      refreshTokenHash: newRefreshTokenHash,
+    });
+
+    return { accessToken, refreshToken, user: updatedUser };
   }
 }
