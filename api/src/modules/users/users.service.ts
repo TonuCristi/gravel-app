@@ -9,7 +9,7 @@ import { UpdateUserInput } from './types/update-user.input.js';
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(input: CreateUserInput) {
+  public async create(input: CreateUserInput) {
     const passwordHash = await bcrypt.hash(input.password, 10);
 
     try {
@@ -31,18 +31,18 @@ export class UsersService {
     }
   }
 
-  async findByEmail(email: string) {
+  public async findByEmail(email: string) {
     return await this.prisma.user.findUnique({ where: { email } });
   }
 
-  async findById(id: number) {
+  public async findById(id: number) {
     return await this.prisma.user.findUnique({
       where: { id },
       omit: { password: true, refreshTokenHash: true },
     });
   }
 
-  async update(userId: number, input: UpdateUserInput) {
+  public async update(userId: number, input: UpdateUserInput) {
     return await this.prisma.user.update({
       data: {
         ...input,
