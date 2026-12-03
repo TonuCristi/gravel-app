@@ -10,6 +10,7 @@ import {
   REFRESH_TOKEN_EXPIRES_IN,
 } from './auth.constants.js';
 import { ConfigService } from '@nestjs/config';
+import { RefreshTokenPayload } from './types/jwt-payload.js';
 
 @Injectable()
 export class AuthService {
@@ -46,7 +47,7 @@ export class AuthService {
 
   public async logout(refreshToken: string) {
     try {
-      const payload = await this.jwtService.verifyAsync<{ sub: number }>(
+      const payload = await this.jwtService.verifyAsync<RefreshTokenPayload>(
         refreshToken,
         {
           secret: this.configService.get<string>('REFRESH_JWT_SECRET'),

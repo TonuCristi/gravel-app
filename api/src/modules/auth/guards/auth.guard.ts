@@ -8,6 +8,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Observable } from 'rxjs';
 import { UsersService } from '../../users/users.service.js';
 import { ACCESS_TOKEN_COOKIE } from '../auth.constants.js';
+import { AccessTokenPayload } from '../types/jwt-payload.js';
 
 function readCookie(
   header: string | undefined,
@@ -40,9 +41,10 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException();
     }
 
-    let payload: { sub: number };
+    let payload: AccessTokenPayload;
     try {
-      payload = await this.jwtService.verifyAsync<{ sub: number }>(accessToken);
+      payload =
+        await this.jwtService.verifyAsync<AccessTokenPayload>(accessToken);
     } catch (error) {
       throw new UnauthorizedException();
     }
