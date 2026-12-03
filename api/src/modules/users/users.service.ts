@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { CreateUserInput } from './types/create-user.input.js';
 import { PrismaClientKnownRequestError } from '../../generated/prisma/internal/prismaNamespace.js';
+import { UpdateUserInput } from './types/update-user.input.js';
 
 @Injectable()
 export class UsersService {
@@ -37,6 +38,18 @@ export class UsersService {
   async findById(id: number) {
     return await this.prisma.user.findUnique({
       where: { id },
+      omit: { password: true, refreshTokenHash: true },
+    });
+  }
+
+  async update(userId: number, input: UpdateUserInput) {
+    return await this.prisma.user.update({
+      data: {
+        ...input,
+      },
+      where: {
+        id: userId,
+      },
       omit: { password: true, refreshTokenHash: true },
     });
   }
