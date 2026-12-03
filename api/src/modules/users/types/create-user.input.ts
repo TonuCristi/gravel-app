@@ -1,6 +1,6 @@
-import { Prisma } from '../../../generated/prisma/client.js';
+import { UserCreateInput } from '../../../generated/prisma/models.js';
 
 export type CreateUserInput = Pick<
-  Prisma.UserCreateInput,
+  UserCreateInput,
   'email' | 'name' | 'password'
 >;
