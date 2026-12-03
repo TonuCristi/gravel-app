@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   HttpCode,
+  HttpStatus,
   Post,
   Res,
   UseGuards,
@@ -36,6 +37,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @HttpCode(HttpStatus.OK)
   async login(
     @Body({ schema: loginSchema }) dto: LoginDto,
     @Res({ passthrough: true }) res: unknown,
