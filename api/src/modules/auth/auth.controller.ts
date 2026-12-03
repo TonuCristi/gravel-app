@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Post,
   Res,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
@@ -22,14 +23,12 @@ import {
   REFRESH_TOKEN_COOKIE,
   refreshTokenCookieOptions,
 } from './auth.constants.js';
-import { JwtService } from '@nestjs/jwt';
 
 @Controller({ path: 'auth' })
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly adapterHost: HttpAdapterHost,
-    private readonly jwtService: JwtService,
   ) {}
 
   @Post('register')
@@ -69,18 +68,29 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   public async logout(
     @Res({ passthrough: true }) res: unknown,
-    @Cookies() cookies: Record<string, string>,
+    @Cookies(REFRESH_TOKEN_COOKIE) refreshToken: string,
   ) {
     this.clearCookies(res);
 
-    const refreshToken = cookies[REFRESH_TOKEN_COOKIE];
+    if (!refreshToken) return;
 
     await this.authService.logout(refreshToken);
   }
 
   @Post('refresh')
-  public refresh(@Cookies() cookies: Record<string, string>) {
-    console.log(cookies.access_token, cookies.refresh_token);
+  @HttpCode(HttpStatus.NO_CONTENT)
+  public async refresh(
+    @Res({ passthrough: true }) res: unknown,
+    @Cookies(REFRESH_TOKEN_COOKIE) refreshToken: string,
+  ) {
+    if (!refreshToken) {
+      throw new UnauthorizedException();
+    }
+
+    const { accessToken: newAccessToken, refreshToken: newRefreshToken } =
+      await this.authService.refresh(refreshToken);
+
+    this.setAuthCookies(res, newAccessToken, newRefreshToken);
   }
 
   private setAuthCookies(

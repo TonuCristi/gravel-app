@@ -46,16 +46,41 @@ export class AuthService {
   }
 
   public async logout(refreshToken: string) {
-    try {
-      const payload = await this.jwtService.verifyAsync<RefreshTokenPayload>(
-        refreshToken,
-        {
-          secret: this.configService.get<string>('REFRESH_JWT_SECRET'),
-        },
-      );
+    let payload: RefreshTokenPayload;
 
-      await this.usersService.update(payload.sub, { refreshTokenHash: null });
-    } catch (error) {}
+    try {
+      payload = await this.verifyRefreshToken(refreshToken);
+    } catch (error) {
+      return;
+    }
+
+    await this.usersService.update(payload.sub, { refreshTokenHash: null });
+  }
+
+  public async refresh(refreshToken: string) {
+    let payload: RefreshTokenPayload;
+
+    try {
+      payload = await this.verifyRefreshToken(refreshToken);
+    } catch (error) {
+      throw new UnauthorizedException();
+    }
+
+    const foundRefreshTokenHash = await this.usersService.findRefreshTokenHash(
+      payload.sub,
+    );
+
+    if (!foundRefreshTokenHash) {
+      throw new UnauthorizedException();
+    }
+
+    const refreshTokenHash = this.hashRefreshToken(refreshToken);
+
+    if (foundRefreshTokenHash !== refreshTokenHash) {
+      throw new UnauthorizedException();
+    }
+
+    return await this.generateAndSaveTokens(payload.sub);
   }
 
   private async generateAndSaveTokens(userId: number) {
@@ -79,14 +104,29 @@ export class AuthService {
       },
     );
 
-    const newRefreshTokenHash = createHash('sha256')
-      .update(refreshToken)
-      .digest('hex');
+    const newRefreshTokenHash = this.hashRefreshToken(refreshToken);
 
     const updatedUser = await this.usersService.update(userId, {
       refreshTokenHash: newRefreshTokenHash,
     });
 
+    if (!updatedUser) {
+      throw new UnauthorizedException();
+    }
+
     return { accessToken, refreshToken, user: updatedUser };
+  }
+
+  private hashRefreshToken(refreshToken: string) {
+    return createHash('sha256').update(refreshToken).digest('hex');
+  }
+
+  private async verifyRefreshToken(refreshToken: string) {
+    return await this.jwtService.verifyAsync<RefreshTokenPayload>(
+      refreshToken,
+      {
+        secret: this.configService.get<string>('REFRESH_JWT_SECRET'),
+      },
+    );
   }
 }

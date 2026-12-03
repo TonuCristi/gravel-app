@@ -42,15 +42,39 @@ export class UsersService {
     });
   }
 
-  public async update(userId: number, input: UpdateUserInput) {
-    return await this.prisma.user.update({
-      data: {
-        ...input,
+  public async findRefreshTokenHash(userId: number) {
+    const foundUserData = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        refreshTokenHash: true,
       },
-      where: {
-        id: userId,
-      },
-      omit: { password: true, refreshTokenHash: true },
     });
+
+    return foundUserData?.refreshTokenHash ?? null;
+  }
+
+  public async update(userId: number, input: UpdateUserInput) {
+    try {
+      const updatedUser = await this.prisma.user.update({
+        data: {
+          ...input,
+        },
+        where: {
+          id: userId,
+        },
+        omit: { password: true, refreshTokenHash: true },
+      });
+
+      return updatedUser;
+    } catch (error) {
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        return null;
+      }
+
+      throw error;
+    }
   }
 }
