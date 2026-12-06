@@ -12,7 +12,7 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
 })
 export class AuthSwitch {
-  public readonly message = input.required<string>();
+  public readonly message = input<string>();
   public readonly link = input.required<string>();
   public readonly linkMessage = input.required<string>();
 }
