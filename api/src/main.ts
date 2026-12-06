@@ -3,6 +3,7 @@ import { AppModule } from './app.module.js';
 import { NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import { StandardSchemaValidationPipe, VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestNodeApplication>(
@@ -22,8 +23,20 @@ async function bootstrap() {
     credentials: true, // allows the origin to send cookies and receive cookies
   });
   app.enableShutdownHooks();
-  app.useSecurityHeaders();
   app.useGlobalPipes(new StandardSchemaValidationPipe());
+  app.useSecurityHeaders();
+
+  if (config.getOrThrow<string>('NODE_ENV') !== 'production') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('Gravel')
+      .setDescription('The Gravel API')
+      .setVersion('1.0')
+      .build();
+    const documentFactory = () =>
+      SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('api/docs', app, documentFactory);
+  }
+
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();
