@@ -23,5 +23,7 @@
 
   <app-button type="submit" [disabled]="authStore.isSubmitting()">Create account</app-button>
 
-  <app-message variant="error" class="self-center">{{ authStore.error() }}</app-message>
+  @if (authStore.error()) {
+    <app-message variant="error" class="self-center">{{ authStore.error() }}</app-message>
+  }
 </form>
