@@ -24,6 +24,10 @@ export class AuthApi {
     return this.http.get<AuthResponse>(`${this.baseUrl}/me`);
   }
 
+  public refresh(): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/refresh`, null);
+  }
+
   public logout(): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/logout`, null);
   }
