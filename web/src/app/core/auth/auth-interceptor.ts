@@ -7,7 +7,13 @@ import { AuthStore } from './auth-store';
 import { AuthApi } from './auth-api';
 import { environment } from '../../../environments/environment';
 
-const SKIP_REFRESH_URLS = ['/auth/login', '/auth/register', '/auth/logout', '/auth/refresh'];
+const SKIP_REFRESH_URLS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/logout',
+  '/auth/refresh',
+  '/auth/forgot-password',
+];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authStore = inject(AuthStore);
