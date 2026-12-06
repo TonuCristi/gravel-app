@@ -8,9 +8,10 @@ import { PasswordInput } from '../../../../../../shared/components/password-inpu
 import { LoginRequest } from '../../../../auth.models';
 import { Button } from '../../../../../../shared/components/button/button';
 import { loginSchema } from '../../../../auth.schemas';
+import { Message } from '../../../../../../shared/components/message/message';
 
 @Component({
-  imports: [FormRoot, TextInput, FormField, PasswordInput, Button, RouterLink],
+  imports: [FormRoot, TextInput, FormField, PasswordInput, Button, RouterLink, Message],
   selector: 'app-login-form',
   templateUrl: './login-form.html',
 })

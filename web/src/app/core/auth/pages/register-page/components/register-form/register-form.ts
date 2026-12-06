@@ -7,11 +7,12 @@ import { Button } from '../../../../../../shared/components/button/button';
 import { AuthStore } from '../../../../auth-store';
 import { registerSchema } from '../../../../auth.schemas';
 import { RegisterRequest } from '../../../../auth.models';
+import { Message } from '../../../../../../shared/components/message/message';
 
 @Component({
   selector: 'app-register-form',
   templateUrl: './register-form.html',
-  imports: [FormField, TextInput, PasswordInput, Button, FormRoot],
+  imports: [FormField, TextInput, PasswordInput, Button, FormRoot, Message],
 })
 export class RegisterForm {
   public readonly authStore = inject(AuthStore);

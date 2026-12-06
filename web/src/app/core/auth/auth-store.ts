@@ -1,5 +1,6 @@
 import { computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 
 import { exhaustMap, pipe, tap } from 'rxjs';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
@@ -41,8 +42,9 @@ export const AuthStore = signalStore(
                 router.navigate(['/']);
               },
               error: (error) => {
-                patchState(store, { isSubmitting: false });
-                console.log(error);
+                if (error instanceof HttpErrorResponse) {
+                  patchState(store, { error: error.error.message, isSubmitting: false });
+                }
               },
             }),
           );
@@ -62,8 +64,9 @@ export const AuthStore = signalStore(
                 router.navigate(['/']);
               },
               error: (error) => {
-                patchState(store, { isSubmitting: false });
-                console.log(error);
+                if (error instanceof HttpErrorResponse) {
+                  patchState(store, { error: error.error.message, isSubmitting: false });
+                }
               },
             }),
           );

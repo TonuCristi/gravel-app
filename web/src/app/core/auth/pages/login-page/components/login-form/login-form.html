@@ -19,4 +19,6 @@
   >
 
   <app-button type="submit" [disabled]="authStore.isSubmitting()">Log in</app-button>
+
+  <app-message variant="error" class="self-center">{{ authStore.error() }}</app-message>
 </form>
