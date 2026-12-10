@@ -21,3 +21,13 @@ export const loginSchema = z.strictObject({
 export const forgotPasswordSchema = z.strictObject({
   email: emailSchema,
 });
+
+export const resetPasswordSchema = z
+  .strictObject({
+    newPassword: passwordSchema,
+    repeatNewPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.repeatNewPassword, {
+    message: "Passwords don't match!",
+    path: ['repeatNewPassword'],
+  });

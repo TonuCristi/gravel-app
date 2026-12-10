@@ -109,11 +109,12 @@ export const AuthStore = signalStore(
         }),
       ),
     ),
+
     clearSession() {
-      patchState(store, { user: null });
       if (store.isAuthenticated()) {
         router.navigate(['/login']);
       }
+      patchState(store, { user: null });
     },
   })),
 );

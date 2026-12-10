@@ -9,6 +9,7 @@ import {
   LoginRequest,
   MessageResponse,
   RegisterRequest,
+  ResetPasswordRequest,
   UserResponse,
 } from './auth.models';
 
@@ -40,5 +41,11 @@ export class AuthApi {
 
   public forgotPassword(payload: ForgotPasswordRequest): Observable<MessageResponse> {
     return this.http.post<MessageResponse>(`${this.baseUrl}/forgot-password`, payload);
+  }
+
+  public resetPassword(
+    payload: ResetPasswordRequest & { token: string },
+  ): Observable<MessageResponse> {
+    return this.http.post<MessageResponse>(`${this.baseUrl}/reset-password`, payload);
   }
 }
