@@ -10,7 +10,7 @@ export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
   public async create(input: CreateUserInput) {
-    const passwordHash = await bcrypt.hash(input.password, 10);
+    const passwordHash = await this.hashPassword(input.password);
 
     try {
       const foundUser = await this.prisma.user.create({
@@ -38,7 +38,12 @@ export class UsersService {
   public async findById(id: number) {
     return await this.prisma.user.findUnique({
       where: { id },
-      omit: { password: true, refreshTokenHash: true },
+      omit: {
+        password: true,
+        refreshTokenHash: true,
+        resetPasswordTokenHash: true,
+        resetPasswordTokenExpiresAt: true,
+      },
     });
   }
 
@@ -53,16 +58,25 @@ export class UsersService {
     return foundUserData?.refreshTokenHash ?? null;
   }
 
-  public async update(userId: number, input: UpdateUserInput) {
+  public async resetPasswordByToken(
+    resetPasswordTokenHash: string,
+    passwordHash: string,
+  ) {
     try {
       const updatedUser = await this.prisma.user.update({
         data: {
-          ...input,
+          password: passwordHash,
+          refreshTokenHash: null,
+          resetPasswordTokenHash: null,
+          resetPasswordTokenExpiresAt: null,
         },
         where: {
-          id: userId,
+          resetPasswordTokenHash,
+          resetPasswordTokenExpiresAt: { gt: new Date() },
         },
-        omit: { password: true, refreshTokenHash: true },
+        select: {
+          id: true,
+        },
       });
 
       return updatedUser;
@@ -76,5 +90,39 @@ export class UsersService {
 
       throw error;
     }
+  }
+
+  public async update(userId: number, input: UpdateUserInput) {
+    try {
+      const updatedUser = await this.prisma.user.update({
+        data: {
+          ...input,
+        },
+        where: {
+          id: userId,
+        },
+        omit: {
+          password: true,
+          refreshTokenHash: true,
+          resetPasswordTokenHash: true,
+          resetPasswordTokenExpiresAt: true,
+        },
+      });
+
+      return updatedUser;
+    } catch (error) {
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        return null;
+      }
+
+      throw error;
+    }
+  }
+
+  public async hashPassword(password: string) {
+    return await bcrypt.hash(password, 10);
   }
 }

@@ -22,7 +22,16 @@ import {
   accessTokenCookieOptions,
   REFRESH_TOKEN_COOKIE,
   refreshTokenCookieOptions,
+  RESET_PASSWORD_TOKEN_EXPIRES_IN_MINUTES,
 } from './auth.constants.js';
+import {
+  type ForgotPasswordDto,
+  forgotPasswordSchema,
+} from './dto/forgot-password.dto.js';
+import {
+  type ResetPasswordDto,
+  resetPasswordSchema,
+} from './dto/reset-password.dto.js';
 
 @Controller({ path: 'auth' })
 export class AuthController {
@@ -91,6 +100,31 @@ export class AuthController {
       await this.authService.refresh(refreshToken);
 
     this.setAuthCookies(res, newAccessToken, newRefreshToken);
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  public async forgotPassword(
+    @Body({ schema: forgotPasswordSchema }) dto: ForgotPasswordDto,
+  ) {
+    await this.authService.forgotPassword(dto);
+
+    return {
+      message: `If an account exists for that email, a reset link is on its way. The link expires in ${RESET_PASSWORD_TOKEN_EXPIRES_IN_MINUTES} minutes.`,
+    };
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  public async resetPassword(
+    @Body({ schema: resetPasswordSchema }) dto: ResetPasswordDto,
+  ) {
+    await this.authService.resetPassword(dto);
+
+    return {
+      message:
+        'Your password has been reset successfully. Use it the next time you log in.',
+    };
   }
 
   private setAuthCookies(

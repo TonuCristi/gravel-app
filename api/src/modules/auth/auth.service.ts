@@ -1,16 +1,25 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { Mailer } from '@nestjs/mail';
 import bcrypt from 'bcrypt';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { UsersService } from '../users/users.service.js';
 import { type RegisterDto } from './dto/register.dto.js';
 import { type LoginDto } from './dto/login.dto.js';
 import {
   ACCESS_TOKEN_EXPIRES_IN,
   REFRESH_TOKEN_EXPIRES_IN,
+  RESET_PASSWORD_TOKEN_EXPIRES_IN_MINUTES,
 } from './auth.constants.js';
 import { ConfigService } from '@nestjs/config';
 import { RefreshTokenPayload } from './types/jwt-payload.js';
+import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
+import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import { ResetPasswordMail } from './mails/reset-password.mail.js';
 
 @Injectable()
 export class AuthService {
@@ -18,6 +27,7 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly mailer: Mailer,
   ) {}
 
   public async register(dto: RegisterDto) {
@@ -83,6 +93,57 @@ export class AuthService {
     return await this.generateAndSaveTokens(payload.sub);
   }
 
+  public async forgotPassword(dto: ForgotPasswordDto) {
+    const foundUser = await this.usersService.findByEmail(dto.email);
+
+    if (!foundUser) return;
+
+    const resetPasswordToken = randomBytes(32).toString('hex');
+
+    const resetPasswordTokenHash =
+      this.hashResetPasswordToken(resetPasswordToken);
+
+    const resetPasswordTokenExpiresAt = new Date(
+      Date.now() + 1000 * 60 * RESET_PASSWORD_TOKEN_EXPIRES_IN_MINUTES,
+    );
+
+    await this.usersService.update(foundUser.id, {
+      resetPasswordTokenHash,
+      resetPasswordTokenExpiresAt,
+    });
+
+    const resetUrl = new URL(
+      '/reset-password',
+      this.configService.getOrThrow('WEB_URL'),
+    );
+
+    resetUrl.searchParams.set('token', resetPasswordToken);
+
+    await this.mailer.send(ResetPasswordMail, {
+      to: { name: foundUser.name, address: foundUser.email },
+      data: {
+        name: foundUser.name,
+        resetUrl: resetUrl.toString(),
+        expiresInMinutes: RESET_PASSWORD_TOKEN_EXPIRES_IN_MINUTES,
+      },
+    });
+  }
+
+  public async resetPassword(dto: ResetPasswordDto) {
+    const resetPasswordTokenHash = this.hashResetPasswordToken(dto.token);
+
+    const passwordHash = await this.usersService.hashPassword(dto.newPassword);
+
+    const updatedUser = await this.usersService.resetPasswordByToken(
+      resetPasswordTokenHash,
+      passwordHash,
+    );
+
+    if (!updatedUser) {
+      throw new BadRequestException('Invalid or expired link!');
+    }
+  }
+
   private async generateAndSaveTokens(userId: number) {
     const accessToken = await this.jwtService.signAsync(
       { sub: userId },
@@ -117,16 +178,17 @@ export class AuthService {
     return { accessToken, refreshToken, user: updatedUser };
   }
 
-  private hashRefreshToken(refreshToken: string) {
-    return createHash('sha256').update(refreshToken).digest('hex');
+  private hashRefreshToken(token: string) {
+    return createHash('sha256').update(token).digest('hex');
   }
 
-  private async verifyRefreshToken(refreshToken: string) {
-    return await this.jwtService.verifyAsync<RefreshTokenPayload>(
-      refreshToken,
-      {
-        secret: this.configService.get<string>('REFRESH_JWT_SECRET'),
-      },
-    );
+  private async verifyRefreshToken(token: string) {
+    return await this.jwtService.verifyAsync<RefreshTokenPayload>(token, {
+      secret: this.configService.get<string>('REFRESH_JWT_SECRET'),
+    });
+  }
+
+  private hashResetPasswordToken(token: string) {
+    return createHash('sha256').update(token).digest('hex');
   }
 }

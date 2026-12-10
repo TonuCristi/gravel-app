@@ -4,6 +4,8 @@ export const REFRESH_TOKEN_COOKIE = 'refresh_token';
 export const ACCESS_TOKEN_EXPIRES_IN = '15m';
 export const REFRESH_TOKEN_EXPIRES_IN = '7d';
 
+export const RESET_PASSWORD_TOKEN_EXPIRES_IN_MINUTES = 30;
+
 export const accessTokenCookieOptions = {
   path: '/',
   httpOnly: true,
