@@ -1,7 +1,11 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
-import { StandardSchemaValidationPipe, VersioningType } from '@nestjs/common';
+import {
+  StandardSchemaValidationPipe,
+  UnprocessableEntityException,
+  VersioningType,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
@@ -23,7 +27,12 @@ async function bootstrap() {
     credentials: true, // allows the origin to send cookies and receive cookies
   });
   app.enableShutdownHooks();
-  app.useGlobalPipes(new StandardSchemaValidationPipe());
+  app.useGlobalPipes(
+    new StandardSchemaValidationPipe({
+      exceptionFactory: (issues) =>
+        new UnprocessableEntityException(issues[0].message),
+    }),
+  );
   app.useSecurityHeaders();
 
   if (config.getOrThrow<string>('NODE_ENV') !== 'production') {
