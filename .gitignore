@@ -8,6 +8,7 @@ tmp/
 out-tsc/
 bazel-out/
 *.tsbuildinfo
+var/
 
 # Angular
 web/.angular/cache
