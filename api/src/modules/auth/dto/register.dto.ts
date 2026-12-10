@@ -1,16 +1,16 @@
 import z from 'zod';
 
+import { passwordSchema } from '../../../common/schemas/password.schema.js';
+import { emailSchema } from '../../../common/schemas/email.schema.js';
+
 export const registerSchema = z.strictObject({
   name: z
     .string()
     .trim()
     .min(1, 'Name field is required!')
     .max(100, 'Name must not exceed 100 characters!'),
-  email: z.email({ error: 'Invalid email!' }).trim().toLowerCase(),
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters!')
-    .max(72, 'Password must not exceed 72 characters!'),
+  email: emailSchema,
+  password: passwordSchema,
 });
 
 export type RegisterDto = z.infer<typeof registerSchema>;
