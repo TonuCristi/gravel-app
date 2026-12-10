@@ -19,7 +19,6 @@ import { AuthApi } from '../../../../auth-api';
 export class ForgotPasswordForm {
   private readonly authApi = inject(AuthApi);
 
-  public readonly isEmailSent = model<boolean>(false);
   public readonly message = model<string | null>(null);
   public readonly error = signal<string | null>(null);
 
@@ -44,7 +43,6 @@ export class ForgotPasswordForm {
             );
 
             this.message.set(res.message);
-            this.isEmailSent.set(true);
           } catch (error) {
             if (error instanceof HttpErrorResponse) {
               this.error.set(error.error.message);
