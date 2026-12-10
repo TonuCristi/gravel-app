@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { RegisterPage } from './pages/register-page/register-page';
 import { LoginPage } from './pages/login-page/login-page';
+import { ForgotPasswordPage } from './pages/forgot-password-page/forgot-password-page';
 
 export const authRoutes: Routes = [
   {
@@ -13,5 +14,10 @@ export const authRoutes: Routes = [
     path: 'login',
     component: LoginPage,
     title: 'Login',
+  },
+  {
+    path: 'forgot-password',
+    component: ForgotPasswordPage,
+    title: 'Forgot your password?',
   },
 ];

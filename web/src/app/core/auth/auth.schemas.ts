@@ -1,9 +1,7 @@
 import z from 'zod';
 
-export const loginSchema = z.strictObject({
-  email: z.string().toLowerCase().min(1, 'Email field is required!'),
-  password: z.string().min(1, 'Password field is required!'),
-});
+import { passwordSchema } from '../../shared/schemas/password.schema';
+import { emailSchema } from '../../shared/schemas/email.schema';
 
 export const registerSchema = z.strictObject({
   name: z
@@ -11,9 +9,15 @@ export const registerSchema = z.strictObject({
     .trim()
     .min(1, 'Name field is required!')
     .max(100, 'Name must not exceed 100 characters!'),
-  email: z.email({ error: 'Invalid email!' }).trim().toLowerCase(),
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters!')
-    .max(72, 'Password must not exceed 72 characters!'),
+  email: emailSchema,
+  password: passwordSchema,
+});
+
+export const loginSchema = z.strictObject({
+  email: z.string().toLowerCase().min(1, 'Email field is required!'),
+  password: z.string().min(1, 'Password field is required!'),
+});
+
+export const forgotPasswordSchema = z.strictObject({
+  email: emailSchema,
 });

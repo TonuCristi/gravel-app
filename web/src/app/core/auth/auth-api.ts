@@ -4,7 +4,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { AuthResponse, LoginRequest, RegisterRequest } from './auth.models';
+import {
+  ForgotPasswordRequest,
+  LoginRequest,
+  MessageResponse,
+  RegisterRequest,
+  UserResponse,
+} from './auth.models';
 
 @Service()
 export class AuthApi {
@@ -12,16 +18,16 @@ export class AuthApi {
 
   private readonly baseUrl = `${environment.apiUrl}/auth`;
 
-  public register(payload: RegisterRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.baseUrl}/register`, payload);
+  public register(payload: RegisterRequest): Observable<UserResponse> {
+    return this.http.post<UserResponse>(`${this.baseUrl}/register`, payload);
   }
 
-  public login(payload: LoginRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.baseUrl}/login`, payload);
+  public login(payload: LoginRequest): Observable<UserResponse> {
+    return this.http.post<UserResponse>(`${this.baseUrl}/login`, payload);
   }
 
-  public me(): Observable<AuthResponse> {
-    return this.http.get<AuthResponse>(`${this.baseUrl}/me`);
+  public me(): Observable<UserResponse> {
+    return this.http.get<UserResponse>(`${this.baseUrl}/me`);
   }
 
   public refresh(): Observable<void> {
@@ -30,5 +36,9 @@ export class AuthApi {
 
   public logout(): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/logout`, null);
+  }
+
+  public forgotPassword(payload: ForgotPasswordRequest): Observable<MessageResponse> {
+    return this.http.post<MessageResponse>(`${this.baseUrl}/forgot-password`, payload);
   }
 }
