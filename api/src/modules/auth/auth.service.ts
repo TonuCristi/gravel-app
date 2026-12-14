@@ -11,8 +11,8 @@ import { UsersService } from '../users/users.service.js';
 import { type RegisterDto } from './dto/register.dto.js';
 import { type LoginDto } from './dto/login.dto.js';
 import {
-  ACCESS_TOKEN_EXPIRES_IN,
-  REFRESH_TOKEN_EXPIRES_IN,
+  ACCESS_TOKEN_EXPIRES_IN_MINUTES,
+  REFRESH_TOKEN_EXPIRES_IN_DAYS,
   RESET_PASSWORD_TOKEN_EXPIRES_IN_MINUTES,
 } from './auth.constants.js';
 import { ConfigService } from '@nestjs/config';
@@ -149,7 +149,7 @@ export class AuthService {
     const accessToken = await this.jwtService.signAsync(
       { sub: userId },
       {
-        expiresIn: ACCESS_TOKEN_EXPIRES_IN,
+        expiresIn: `${ACCESS_TOKEN_EXPIRES_IN_MINUTES}m`,
       },
     );
 
@@ -162,7 +162,7 @@ export class AuthService {
       },
       {
         secret: this.configService.get('REFRESH_JWT_SECRET', { infer: true }),
-        expiresIn: REFRESH_TOKEN_EXPIRES_IN,
+        expiresIn: `${REFRESH_TOKEN_EXPIRES_IN_DAYS}d`,
       },
     );
 
