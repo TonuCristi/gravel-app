@@ -9,13 +9,15 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
+import { Env } from './core/config/env.schema.js';
+
 async function bootstrap() {
   const app = await NestFactory.create<NestNodeApplication>(
     AppModule,
     new NodeAdapter(),
   );
 
-  const config = app.get(ConfigService);
+  const config = app.get(ConfigService<Env, true>);
 
   app.setGlobalPrefix('api');
   app.enableVersioning({
@@ -23,7 +25,7 @@ async function bootstrap() {
     defaultVersion: '1',
   });
   app.enableCors({
-    origin: config.getOrThrow<string>('CORS_ORIGIN'), // indicates the origin that is allowed to make requests the server and read its responses
+    origin: config.get('CORS_ORIGIN', { infer: true }), // indicates the origin that is allowed to make requests the server and read its responses
     credentials: true, // allows the origin to send cookies and receive cookies
   });
   app.enableShutdownHooks();
@@ -35,7 +37,7 @@ async function bootstrap() {
   );
   app.useSecurityHeaders();
 
-  if (config.getOrThrow<string>('NODE_ENV') !== 'production') {
+  if (config.get('NODE_ENV', { infer: true }) !== 'production') {
     const swaggerConfig = new DocumentBuilder()
       .setTitle('Gravel')
       .setDescription('The Gravel API')
@@ -46,6 +48,6 @@ async function bootstrap() {
     SwaggerModule.setup('api/docs', app, documentFactory);
   }
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(config.get('PORT', { infer: true }));
 }
 await bootstrap();

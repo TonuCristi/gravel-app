@@ -20,13 +20,14 @@ import { RefreshTokenPayload } from './types/jwt-payload.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { ResetPasswordMail } from './mails/reset-password.mail.js';
+import { Env } from '../../core/config/env.schema.js';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
-    private readonly configService: ConfigService,
+    private readonly configService: ConfigService<Env, true>,
     private readonly mailer: Mailer,
   ) {}
 
@@ -114,7 +115,7 @@ export class AuthService {
 
     const resetUrl = new URL(
       '/reset-password',
-      this.configService.getOrThrow('WEB_URL'),
+      this.configService.get('WEB_URL', { infer: true }),
     );
 
     resetUrl.searchParams.set('token', resetPasswordToken);
@@ -160,7 +161,7 @@ export class AuthService {
         jti,
       },
       {
-        secret: this.configService.get<string>('REFRESH_JWT_SECRET'),
+        secret: this.configService.get('REFRESH_JWT_SECRET', { infer: true }),
         expiresIn: REFRESH_TOKEN_EXPIRES_IN,
       },
     );
@@ -184,7 +185,7 @@ export class AuthService {
 
   private async verifyRefreshToken(token: string) {
     return await this.jwtService.verifyAsync<RefreshTokenPayload>(token, {
-      secret: this.configService.get<string>('REFRESH_JWT_SECRET'),
+      secret: this.configService.get('REFRESH_JWT_SECRET', { infer: true }),
     });
   }
 

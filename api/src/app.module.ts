@@ -6,24 +6,26 @@ import {
   FileTemplateEngine,
   MailModule,
 } from '@nestjs/mail';
+import { join } from 'node:path';
 import { PrismaModule } from './core/prisma/prisma.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { LoggerMiddleware } from './core/middleware/logger.middleware.js';
 import { PostsModule } from './modules/posts/posts.module.js';
-import { join } from 'node:path';
+import { envSchema } from './core/config/env.schema.js';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validationSchema: envSchema,
+      cache: true,
+    }),
     PrismaModule,
     MailModule.forRoot({
-      // Development: every mail becomes an .eml file in var/mail instead of leaving the machine
       transport: new FileMailTransport({ directory: 'var/mail' }),
-      // Mail bodies are HTML files in mail/templates, wrapped in mail/templates/layout.html
       templates: new FileTemplateEngine({
         dir: join(import.meta.dirname, 'core/mail/templates'),
         layout: 'layout',
-        // Development reads the files for every mail, so edits show up without a restart
         cache: process.env.NODE_ENV === 'production',
       }),
       from: process.env.EMAIL_FROM,
