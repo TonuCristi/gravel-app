@@ -1,6 +1,6 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { AuthModule } from './modules/auth/auth.module.js';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import {
   FileMailTransport,
   FileTemplateEngine,
@@ -11,7 +11,7 @@ import { PrismaModule } from './core/prisma/prisma.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { LoggerMiddleware } from './core/middleware/logger.middleware.js';
 import { PostsModule } from './modules/posts/posts.module.js';
-import { envSchema } from './core/config/env.schema.js';
+import { Env, envSchema } from './core/config/env.schema.js';
 
 @Module({
   imports: [
@@ -21,14 +21,17 @@ import { envSchema } from './core/config/env.schema.js';
       cache: true,
     }),
     PrismaModule,
-    MailModule.forRoot({
-      transport: new FileMailTransport({ directory: 'var/mail' }),
-      templates: new FileTemplateEngine({
-        dir: join(import.meta.dirname, 'core/mail/templates'),
-        layout: 'layout',
-        cache: process.env.NODE_ENV === 'production',
+    MailModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => ({
+        transport: new FileMailTransport({ directory: 'var/mail' }),
+        templates: new FileTemplateEngine({
+          dir: join(import.meta.dirname, 'core/mail/templates'),
+          layout: 'layout',
+          cache: config.get('NODE_ENV', { infer: true }) === 'production',
+        }),
+        from: config.get('EMAIL_FROM', { infer: true }),
       }),
-      from: process.env.EMAIL_FROM,
     }),
     UsersModule,
     AuthModule,
