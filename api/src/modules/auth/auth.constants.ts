@@ -1,3 +1,5 @@
+import { API_PREFIX, API_VERSION } from '../../core/config/app.constants.js';
+
 export const ACCESS_TOKEN_COOKIE = 'access_token';
 export const REFRESH_TOKEN_COOKIE = 'refresh_token';
 
@@ -15,7 +17,7 @@ export const accessTokenCookieOptions = {
 } as const;
 
 export const refreshTokenCookieOptions = {
-  path: '/api/v1/auth',
+  path: `/${API_PREFIX}/v${API_VERSION}/auth`,
   httpOnly: true,
   sameSite: 'lax',
   secure: true,

@@ -10,6 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 import { Env } from './core/config/env.schema.js';
+import { API_PREFIX, API_VERSION } from './core/config/app.constants.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestNodeApplication>(
@@ -19,10 +20,10 @@ async function bootstrap() {
 
   const config = app.get(ConfigService<Env, true>);
 
-  app.setGlobalPrefix('api');
+  app.setGlobalPrefix(API_PREFIX);
   app.enableVersioning({
     type: VersioningType.URI,
-    defaultVersion: '1',
+    defaultVersion: API_VERSION,
   });
   app.enableCors({
     origin: config.get('CORS_ORIGIN', { infer: true }), // indicates the origin that is allowed to make requests the server and read its responses
