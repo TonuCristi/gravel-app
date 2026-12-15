@@ -31,8 +31,23 @@ export class UsersService {
     }
   }
 
+  public async findByEmailWithPassword(email: string) {
+    return await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true, password: true },
+    });
+  }
+
   public async findByEmail(email: string) {
-    return await this.prisma.user.findUnique({ where: { email } });
+    return await this.prisma.user.findUnique({
+      where: { email },
+      omit: {
+        password: true,
+        refreshTokenHash: true,
+        resetPasswordTokenHash: true,
+        resetPasswordTokenExpiresAt: true,
+      },
+    });
   }
 
   public async findById(id: number) {

@@ -38,7 +38,9 @@ export class AuthService {
   }
 
   public async login(dto: LoginDto) {
-    const foundUser = await this.usersService.findByEmail(dto.email);
+    const foundUser = await this.usersService.findByEmailWithPassword(
+      dto.email,
+    );
 
     if (!foundUser) {
       throw new UnauthorizedException('Invalid email or password!');
