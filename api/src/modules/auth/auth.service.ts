@@ -79,21 +79,28 @@ export class AuthService {
       throw new UnauthorizedException();
     }
 
-    const foundRefreshTokenHash = await this.usersService.findRefreshTokenHash(
-      payload.sub,
-    );
+    const userId = payload.sub;
 
-    if (!foundRefreshTokenHash) {
+    const tokens = await this.generateTokens(userId);
+
+    const oldRefreshTokenHash = this.hashRefreshToken(refreshToken);
+
+    const newRefreshTokenHash = this.hashRefreshToken(tokens.refreshToken);
+
+    const rotatedRefreshTokenHash =
+      await this.usersService.updateRefreshTokenHash(
+        userId,
+        oldRefreshTokenHash,
+        newRefreshTokenHash,
+      );
+
+    if (!rotatedRefreshTokenHash) {
+      await this.usersService.update(userId, { refreshTokenHash: null });
+
       throw new UnauthorizedException();
     }
 
-    const refreshTokenHash = this.hashRefreshToken(refreshToken);
-
-    if (foundRefreshTokenHash !== refreshTokenHash) {
-      throw new UnauthorizedException();
-    }
-
-    return await this.generateAndSaveTokens(payload.sub);
+    return tokens;
   }
 
   public async forgotPassword(dto: ForgotPasswordDto) {
@@ -148,6 +155,22 @@ export class AuthService {
   }
 
   private async generateAndSaveTokens(userId: number) {
+    const { accessToken, refreshToken } = await this.generateTokens(userId);
+
+    const newRefreshTokenHash = this.hashRefreshToken(refreshToken);
+
+    const updatedUser = await this.usersService.update(userId, {
+      refreshTokenHash: newRefreshTokenHash,
+    });
+
+    if (!updatedUser) {
+      throw new UnauthorizedException();
+    }
+
+    return { accessToken, refreshToken, user: updatedUser };
+  }
+
+  private async generateTokens(userId: number) {
     const accessToken = await this.jwtService.signAsync(
       { sub: userId },
       {
@@ -168,17 +191,7 @@ export class AuthService {
       },
     );
 
-    const newRefreshTokenHash = this.hashRefreshToken(refreshToken);
-
-    const updatedUser = await this.usersService.update(userId, {
-      refreshTokenHash: newRefreshTokenHash,
-    });
-
-    if (!updatedUser) {
-      throw new UnauthorizedException();
-    }
-
-    return { accessToken, refreshToken, user: updatedUser };
+    return { accessToken, refreshToken };
   }
 
   private hashRefreshToken(token: string) {

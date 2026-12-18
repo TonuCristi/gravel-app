@@ -62,15 +62,31 @@ export class UsersService {
     });
   }
 
-  public async findRefreshTokenHash(userId: number) {
-    const foundUserData = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: {
-        refreshTokenHash: true,
-      },
-    });
+  public async updateRefreshTokenHash(
+    userId: number,
+    oldRefreshTokenHash: string,
+    newRefreshTokenHash: string,
+  ) {
+    try {
+      const foundUserData = await this.prisma.user.update({
+        where: { id: userId, refreshTokenHash: oldRefreshTokenHash },
+        data: { refreshTokenHash: newRefreshTokenHash },
+        select: {
+          refreshTokenHash: true,
+        },
+      });
 
-    return foundUserData?.refreshTokenHash ?? null;
+      return foundUserData.refreshTokenHash;
+    } catch (error) {
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        return null;
+      }
+
+      throw error;
+    }
   }
 
   public async resetPasswordByToken(
@@ -110,9 +126,7 @@ export class UsersService {
   public async update(userId: number, input: UpdateUserInput) {
     try {
       const updatedUser = await this.prisma.user.update({
-        data: {
-          ...input,
-        },
+        data: input,
         where: {
           id: userId,
         },
