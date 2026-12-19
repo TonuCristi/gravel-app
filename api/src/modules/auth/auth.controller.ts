@@ -10,13 +10,12 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
+import { HttpAdapterHost } from '@nestjs/core';
 import { AuthService } from './auth.service.js';
 import { type RegisterDto, registerSchema } from './dto/register.dto.js';
 import { type LoginDto, loginSchema } from './dto/login.dto.js';
-import { HttpAdapterHost } from '@nestjs/core';
 import { AuthGuard } from './guards/auth.guard.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
-import { type User } from '../../generated/prisma/client.js';
 import {
   ACCESS_TOKEN_COOKIE,
   accessTokenCookieOptions,
@@ -32,6 +31,7 @@ import {
   type ResetPasswordDto,
   resetPasswordSchema,
 } from './dto/reset-password.dto.js';
+import { type SafeUser } from '../users/types/safe-user.js';
 
 @Controller({ path: 'auth' })
 export class AuthController {
@@ -69,7 +69,7 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(AuthGuard)
-  public me(@CurrentUser() user: User) {
+  public me(@CurrentUser() user: SafeUser) {
     return { user };
   }
 
