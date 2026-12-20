@@ -12,6 +12,8 @@ import { UsersModule } from './modules/users/users.module.js';
 import { LoggerMiddleware } from './core/middleware/logger.middleware.js';
 import { PostsModule } from './modules/posts/posts.module.js';
 import { Env, envSchema } from './core/config/env.schema.js';
+import { minutes, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [
@@ -21,6 +23,15 @@ import { Env, envSchema } from './core/config/env.schema.js';
       cache: true,
     }),
     PrismaModule,
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          ttl: minutes(1),
+          limit: 100,
+        },
+      ],
+      errorMessage: 'Too many requests, please try again later.',
+    }),
     MailModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({
@@ -36,6 +47,12 @@ import { Env, envSchema } from './core/config/env.schema.js';
     UsersModule,
     AuthModule,
     PostsModule,
+  ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
   ],
 })
 export class AppModule implements NestModule {

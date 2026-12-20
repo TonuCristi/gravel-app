@@ -32,6 +32,7 @@ import {
   resetPasswordSchema,
 } from './dto/reset-password.dto.js';
 import { type SafeUser } from '../users/types/safe-user.js';
+import { hours, minutes, Throttle } from '@nestjs/throttler';
 
 @Controller({ path: 'auth' })
 export class AuthController {
@@ -40,6 +41,7 @@ export class AuthController {
     private readonly adapterHost: HttpAdapterHost,
   ) {}
 
+  @Throttle({ default: { ttl: hours(1), limit: 5 } })
   @Post('register')
   public async register(
     @Body({ schema: registerSchema }) dto: RegisterDto,
@@ -53,6 +55,7 @@ export class AuthController {
     return { user };
   }
 
+  @Throttle({ default: { ttl: minutes(1), limit: 5 } })
   @Post('login')
   @HttpCode(HttpStatus.OK)
   public async login(
@@ -86,6 +89,7 @@ export class AuthController {
     await this.authService.logout(refreshToken);
   }
 
+  @Throttle({ default: { ttl: minutes(1), limit: 30 } })
   @Post('refresh')
   @HttpCode(HttpStatus.NO_CONTENT)
   public async refresh(
@@ -102,6 +106,7 @@ export class AuthController {
     this.setAuthCookies(res, newAccessToken, newRefreshToken);
   }
 
+  @Throttle({ default: { ttl: minutes(15), limit: 3 } })
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
   public async forgotPassword(
@@ -114,6 +119,7 @@ export class AuthController {
     };
   }
 
+  @Throttle({ default: { ttl: minutes(15), limit: 5 } })
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)
   public async resetPassword(
