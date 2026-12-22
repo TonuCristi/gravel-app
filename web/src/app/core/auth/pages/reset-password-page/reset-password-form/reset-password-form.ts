@@ -48,7 +48,7 @@ export class ResetPasswordForm {
             this.message.set(res.message);
           } catch (error) {
             if (error instanceof HttpErrorResponse) {
-              this.error.set(error.error.message ?? 'Something went wrong!');
+              return this.error.set(error.error.message ?? 'Something went wrong!');
             }
 
             this.error.set('Something went wrong!');
