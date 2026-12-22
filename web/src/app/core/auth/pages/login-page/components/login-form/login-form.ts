@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { form, FormRoot, FormField, validateStandardSchema } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 
@@ -15,7 +15,7 @@ import { Message } from '../../../../../../shared/components/message/message';
   selector: 'app-login-form',
   templateUrl: './login-form.html',
 })
-export class LoginForm {
+export class LoginForm implements OnInit {
   public readonly authStore = inject(AuthStore);
 
   private readonly loginModel = signal({
@@ -36,6 +36,10 @@ export class LoginForm {
       },
     },
   );
+
+  ngOnInit(): void {
+    this.authStore.clearError();
+  }
 
   public getError(fieldName: keyof LoginRequest) {
     const field = this.loginForm[fieldName]();

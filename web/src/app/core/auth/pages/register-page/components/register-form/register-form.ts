@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { form, FormField, FormRoot, validateStandardSchema } from '@angular/forms/signals';
 
 import { TextInput } from '../../../../../../shared/components/text-input/text-input';
@@ -14,7 +14,7 @@ import { Message } from '../../../../../../shared/components/message/message';
   templateUrl: './register-form.html',
   imports: [FormField, TextInput, PasswordInput, Button, FormRoot, Message],
 })
-export class RegisterForm {
+export class RegisterForm implements OnInit {
   public readonly authStore = inject(AuthStore);
 
   private readonly registerModel = signal({
@@ -36,6 +36,10 @@ export class RegisterForm {
       },
     },
   );
+
+  ngOnInit(): void {
+    this.authStore.clearError();
+  }
 
   public getError(fieldName: keyof RegisterRequest) {
     const field = this.registerForm[fieldName]();

@@ -10,6 +10,7 @@ import { Button } from '../../../../../shared/components/button/button';
 import { Message } from '../../../../../shared/components/message/message';
 import { AuthApi } from '../../../auth-api';
 import { PasswordInput } from '../../../../../shared/components/password-input/password-input';
+import { getErrorMessage } from '../../../../../shared/utils/get-error-message';
 
 @Component({
   selector: 'app-reset-password-form',
@@ -47,11 +48,7 @@ export class ResetPasswordForm {
 
             this.message.set(res.message);
           } catch (error) {
-            if (error instanceof HttpErrorResponse) {
-              return this.error.set(error.error.message ?? 'Something went wrong!');
-            }
-
-            this.error.set('Something went wrong!');
+            this.error.set(getErrorMessage(error));
           }
         },
       },

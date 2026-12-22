@@ -10,6 +10,7 @@ import { Message } from '../../../../../../shared/components/message/message';
 import { ForgotPasswordRequest } from '../../../../auth.models';
 import { forgotPasswordSchema } from '../../../../auth.schemas';
 import { AuthApi } from '../../../../auth-api';
+import { getErrorMessage } from '../../../../../../shared/utils/get-error-message';
 
 @Component({
   selector: 'app-forgot-password-form',
@@ -44,11 +45,7 @@ export class ForgotPasswordForm {
 
             this.message.set(res.message);
           } catch (error) {
-            if (error instanceof HttpErrorResponse) {
-              return this.error.set(error.error.message ?? 'Something went wrong!');
-            }
-
-            this.error.set('Something went wrong!');
+            this.error.set(getErrorMessage(error));
           }
         },
       },

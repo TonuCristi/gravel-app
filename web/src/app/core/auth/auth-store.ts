@@ -1,6 +1,5 @@
 import { computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { HttpErrorResponse } from '@angular/common/http';
 
 import { exhaustMap, pipe, tap } from 'rxjs';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
@@ -9,6 +8,7 @@ import { tapResponse } from '@ngrx/operators';
 
 import { LoginRequest, RegisterRequest, User } from './auth.models';
 import { AuthApi } from './auth-api';
+import { getErrorMessage } from '../../shared/utils/get-error-message';
 
 interface AuthState {
   user: User | null;
@@ -17,7 +17,7 @@ interface AuthState {
   error: string | null;
 }
 
-const initalState: AuthState = {
+const initialState: AuthState = {
   user: null,
   isLoading: true,
   isSubmitting: false,
@@ -26,14 +26,14 @@ const initalState: AuthState = {
 
 export const AuthStore = signalStore(
   { providedIn: 'root' },
-  withState(initalState),
+  withState(initialState),
   withComputed(({ user }) => ({
     isAuthenticated: computed(() => !!user()),
   })),
   withMethods((store, authApi = inject(AuthApi), router = inject(Router)) => ({
     register: rxMethod<RegisterRequest>(
       pipe(
-        tap(() => patchState(store, { isSubmitting: true })),
+        tap(() => patchState(store, { error: null, isSubmitting: true })),
         exhaustMap((payload) => {
           return authApi.register(payload).pipe(
             tapResponse({
@@ -42,9 +42,7 @@ export const AuthStore = signalStore(
                 router.navigate(['/']);
               },
               error: (error) => {
-                if (error instanceof HttpErrorResponse) {
-                  patchState(store, { error: error.error.message, isSubmitting: false });
-                }
+                patchState(store, { error: getErrorMessage(error), isSubmitting: false });
               },
             }),
           );
@@ -53,9 +51,7 @@ export const AuthStore = signalStore(
     ),
     login: rxMethod<LoginRequest>(
       pipe(
-        tap(() => {
-          patchState(store, { isSubmitting: true });
-        }),
+        tap(() => patchState(store, { error: null, isSubmitting: true })),
         exhaustMap((payload) => {
           return authApi.login(payload).pipe(
             tapResponse({
@@ -64,9 +60,7 @@ export const AuthStore = signalStore(
                 router.navigate(['/']);
               },
               error: (error) => {
-                if (error instanceof HttpErrorResponse) {
-                  patchState(store, { error: error.error.message, isSubmitting: false });
-                }
+                patchState(store, { error: getErrorMessage(error), isSubmitting: false });
               },
             }),
           );
@@ -109,7 +103,9 @@ export const AuthStore = signalStore(
         }),
       ),
     ),
-
+    clearError() {
+      patchState(store, { error: null });
+    },
     clearSession() {
       if (store.isAuthenticated()) {
         router.navigate(['/login']);
