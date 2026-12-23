@@ -13,6 +13,7 @@ const SKIP_REFRESH_URLS = [
   '/auth/logout',
   '/auth/refresh',
   '/auth/forgot-password',
+  '/auth/reset-password',
 ];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
