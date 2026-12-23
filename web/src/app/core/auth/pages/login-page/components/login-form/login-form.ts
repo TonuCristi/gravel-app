@@ -5,7 +5,6 @@ import { RouterLink } from '@angular/router';
 import { AuthStore } from '../../../../auth-store';
 import { TextInput } from '../../../../../../shared/components/text-input/text-input';
 import { PasswordInput } from '../../../../../../shared/components/password-input/password-input';
-import { LoginRequest } from '../../../../auth.models';
 import { Button } from '../../../../../../shared/components/button/button';
 import { loginSchema } from '../../../../auth.schemas';
 import { Message } from '../../../../../../shared/components/message/message';
@@ -39,11 +38,5 @@ export class LoginForm implements OnInit {
 
   ngOnInit(): void {
     this.authStore.clearError();
-  }
-
-  public getError(fieldName: keyof LoginRequest) {
-    const field = this.loginForm[fieldName]();
-
-    return (field.dirty() || field.touched()) && field.invalid() ? field.errors()[0].message : null;
   }
 }

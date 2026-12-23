@@ -2,10 +2,8 @@ import { Component, inject, input, model, signal } from '@angular/core';
 import { form, validateStandardSchema, FormRoot, FormField } from '@angular/forms/signals';
 
 import { firstValueFrom } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
 
 import { resetPasswordSchema } from '../../../auth.schemas';
-import { ResetPasswordRequest } from '../../../auth.models';
 import { Button } from '../../../../../shared/components/button/button';
 import { Message } from '../../../../../shared/components/message/message';
 import { AuthApi } from '../../../auth-api';
@@ -54,10 +52,4 @@ export class ResetPasswordForm {
       },
     },
   );
-
-  public getError(fieldName: keyof ResetPasswordRequest) {
-    const field = this.resetPasswordForm[fieldName]();
-
-    return (field.dirty() || field.touched()) && field.invalid() ? field.errors()[0].message : null;
-  }
 }

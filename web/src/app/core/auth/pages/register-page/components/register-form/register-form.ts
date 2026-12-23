@@ -6,7 +6,6 @@ import { PasswordInput } from '../../../../../../shared/components/password-inpu
 import { Button } from '../../../../../../shared/components/button/button';
 import { AuthStore } from '../../../../auth-store';
 import { registerSchema } from '../../../../auth.schemas';
-import { RegisterRequest } from '../../../../auth.models';
 import { Message } from '../../../../../../shared/components/message/message';
 
 @Component({
@@ -39,11 +38,5 @@ export class RegisterForm implements OnInit {
 
   ngOnInit(): void {
     this.authStore.clearError();
-  }
-
-  public getError(fieldName: keyof RegisterRequest) {
-    const field = this.registerForm[fieldName]();
-
-    return (field.dirty() || field.touched()) && field.invalid() ? field.errors()[0].message : null;
   }
 }

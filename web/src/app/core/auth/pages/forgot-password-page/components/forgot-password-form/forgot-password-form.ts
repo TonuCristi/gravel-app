@@ -1,13 +1,11 @@
 import { Component, inject, model, signal } from '@angular/core';
 import { form, FormRoot, FormField, validateStandardSchema } from '@angular/forms/signals';
-import { HttpErrorResponse } from '@angular/common/http';
 
 import { firstValueFrom } from 'rxjs';
 
 import { TextInput } from '../../../../../../shared/components/text-input/text-input';
 import { Button } from '../../../../../../shared/components/button/button';
 import { Message } from '../../../../../../shared/components/message/message';
-import { ForgotPasswordRequest } from '../../../../auth.models';
 import { forgotPasswordSchema } from '../../../../auth.schemas';
 import { AuthApi } from '../../../../auth-api';
 import { getErrorMessage } from '../../../../../../shared/utils/get-error-message';
@@ -51,10 +49,4 @@ export class ForgotPasswordForm {
       },
     },
   );
-
-  public getError(fieldName: keyof ForgotPasswordRequest) {
-    const field = this.forgotPasswordForm[fieldName]();
-
-    return (field.dirty() || field.touched()) && field.invalid() ? field.errors()[0].message : null;
-  }
 }

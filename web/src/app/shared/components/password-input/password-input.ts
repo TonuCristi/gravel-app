@@ -20,6 +20,7 @@ import { TextInput } from '../text-input/text-input';
         [placeholder]="placeholder()"
         [value]="value()"
         (input)="value.set($event.target.value)"
+        (blur)="touch.emit()"
         class="w-full py-2 pl-2 outline-0"
       />
       <button
@@ -34,8 +35,8 @@ import { TextInput } from '../text-input/text-input';
         }
       </button>
     </div>
-    @if (error()) {
-      <div class="text-xs font-semibold text-red-500">{{ error() }}</div>
+    @if (getError()) {
+      <div class="text-xs font-semibold text-red-500">{{ getError() }}</div>
     }
   `,
   imports: [NgIcon],
