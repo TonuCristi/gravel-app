@@ -97,6 +97,7 @@ export const AuthStore = signalStore(
               },
               error: () => {
                 patchState(store, { user: null, isSubmitting: false });
+                router.navigate(['/login']);
               },
             }),
           );
